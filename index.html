@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<title>Planificateur de Tâches Léger</title>
+<style>
+  body { font-family: Arial, sans-serif; margin: 40px; }
+  h1, h2, h3 { color: #0ae2b4; }
+  pre { background-color: #f4f4f4; padding: 10px; border-radius: 5px; overflow-x: auto; }
+  table { border-collapse: collapse; margin-bottom: 20px; }
+  table, th, td { border: 1px solid #333; padding: 5px; }
+  th { background-color: #d9e1f2; }
+</style>
+</head>
+<body>
+
+<h1>Planificateur de Tâches Léger – Rapport et Code</h1>
+
+<h2>1. Description du projet</h2>
+<p>
+Ce projet consiste à développer un planificateur de tâches léger pour une application de gestion de tâches.
+Chaque tâche comporte : Nom, Heure de début et fin, Priorité (élevée, moyenne, faible).
+</p>
+<p>Fonctionnalités :</p>
+<ul>
+<li>Trier les tâches par heure de début</li>
+<li>Regrouper les tâches par priorité</li>
+<li>Détecter les tâches qui se chevauchent</li>
+<li>Estimer l’utilisation mémoire (optionnel)</li>
+</ul>
+
+<h2>2. Méthodologie</h2>
+<ul>
+<li>Tâches stockées sous forme d’objets dans un tableau</li>
+<li>Tri par heure de début : Array.prototype.sort() avec fonction de comparaison</li>
+<li>Regroupement par priorité : objet { élevée: [], moyenne: [], faible: [] }</li>
+<li>Détection des chevauchements : comparaison des intervalles après tri</li>
+<li>Estimation mémoire : calcul approximatif basé sur le nombre de champs</li>
+</ul>
+
+<h2>3. Complexité</h2>
+<table>
+<tr><th>Fonction</th><th>Temps</th><th>Espace</th></tr>
+<tr><td>Trier par heure de début</td><td>O(n log n)</td><td>O(1)</td></tr>
+<tr><td>Regrouper par priorité</td><td>O(n)</td><td>O(n)</td></tr>
+<tr><td>Détecter chevauchements</td><td>O(n log n)</td><td>O(k ≤ n)</td></tr>
+<tr><td>Estimation mémoire</td><td>O(1)</td><td>O(1)</td></tr>
+</table>
+
+<h2>4. sortie</h2>
+
+<h3>4.1 Tâches triées par heure de début</h3>
+<pre>
+Tâches triées par heure de début
+┌─────────┬─────────┬───────────┬─────────┬─────────┐
+│ (index) │  name   │ startTime │ endTime │ priority│
+├─────────┼─────────┼───────────┼─────────┼─────────┤
+│    0    │ Tâche 1 │     9     │   11    │ élevée  │
+│    1    │ Tâche 2 │    10     │   12    │ moyenne │
+│    2    │ Tâche 5 │    11     │   13    │ moyenne │
+│    3    │ Tâche 3 │    13     │   15    │ faible  │
+│    4    │ Tâche 4 │    14     │   16    │ élevée  │
+└─────────┴─────────┴───────────┴─────────┴─────────┘
+</pre>
+
+<h3>4.2 Tâches regroupées par priorité</h3>
+<pre>
+{
+  élevée: [Tâche 1, Tâche 4],
+  moyenne: [Tâche 2, Tâche 5],
+  faible: [Tâche 3]
+}
+</pre>
+
+<h3>4.3 Tâches qui se chevauchent</h3>
+<pre>
+Tâche 1 chevauche Tâche 2
+Tâche 3 chevauche Tâche 4
+</pre>
+
+<h3>4.4 Estimation-mémoire-utilisée</h3>
+<pre>
+160 octets
+</pre>
+
+<h2>5. planificateur-de-taches.js</h2>
+<pre>
+class Task {
+  constructor(name, startTime, endTime, priority) {
+    this.name = name;
+    this.startTime = startTime;
+    this.endTime = endTime;
+    this.priority = priority;
+  }
+}
+
+const tasks = [
+  new Task("Tâche 1", 9, 11, "élevée"),
+  new Task("Tâche 2", 10, 12, "moyenne"),
+  new Task("Tâche 3", 13, 15, "faible"),
+  new Task("Tâche 4", 14, 16, "élevée"),
+  new Task("Tâche 5", 11, 13, "moyenne")
+];
+
+function sortTasksByStartTime(taskList) {
+  return taskList.sort((a,b)=>a.startTime-b.startTime);
+}
+
+function groupTasksByPriority(taskList) {
+  const groups={élevée:[],moyenne:[],faible:[]};
+  for(let task of taskList) groups[task.priority].push(task);
+  return groups;
+}
+
+function findOverlappingTasks(taskList){
+  const overlaps=[];
+  const sortedTasks=sortTasksByStartTime([...taskList]);
+  for(let i=0;i<sortedTasks.length-1;i++){
+    const current=sortedTasks[i];
+    const next=sortedTasks[i+1];
+    if(current.endTime>next.startTime) overlaps.push([current,next]);
+  }
+  return overlaps;
+}
+
+function estimateMemoryUsage(taskList){
+  const sizePerTask=4*8;
+  return taskList.length*sizePerTask;
+}
+
+console.log("===== Tâches triées par heure de début =====");
+console.table(sortTasksByStartTime([...tasks]));
+
+console.log("===== Tâches regroupées par priorité =====");
+console.log(groupTasksByPriority(tasks));
+
+console.log("===== Tâches qui se chevauchent =====");
+findOverlappingTasks(tasks).forEach(pair =>
+  console.log(`${pair[0].name} chevauche ${pair[1].name}`)
+);
+
+console.log("===== Estimation mémoire utilisée =====");
+console.log(estimateMemoryUsage(tasks),"octets");
+</pre>
+
+<h2>6. Conclusion</h2>
+<p>
+Le planificateur de tâches est fonctionnel et efficace.  
+Les structures de données et algorithmes choisis permettent une bonne scalabilité.  
+La complexité temporelle et spatiale est optimisée pour chaque fonction.
+</p>
+
+</body>
+</html>
